@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="sans-serif" role="img" aria-label="The square root curve lies above the straight line between its end points. At the height 5 the curve is reached at 25 and the line at 50.">
+<path d="M50 20V230H465" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M50 230L450 40" stroke="var(--soft)" stroke-width="1.8" stroke-dasharray="5 5"/>
+<polyline points="50.0,230.0 51.2,219.6 54.0,211.0 58.0,203.1 62.0,197.1 70.0,187.5 78.0,179.7 90.0,169.9 106.0,158.9 122.0,149.4 150.0,135.0 178.0,122.5 210.0,109.8 250.0,95.6 290.0,82.8 330.0,71.0 370.0,60.1 410.0,49.8 450.0,40.0" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
+<path d="M50 135H250" stroke="var(--mark)" stroke-width="2.2"/>
+<path d="M150 135V230M250 135V230" stroke="var(--mark)" stroke-width="1.4" stroke-dasharray="3 4"/>
+<circle cx="150" cy="135" r="5" fill="var(--mark)"/><circle cx="250" cy="135" r="5" fill="var(--mark)"/>
+<text x="50" y="251" style="text-anchor:middle;fill:var(--ink);font-size:15px">0</text><text x="150" y="251" style="text-anchor:middle;fill:var(--ink);font-size:15px">25</text><text x="250" y="251" style="text-anchor:middle;fill:var(--ink);font-size:15px">50</text><text x="450" y="251" style="text-anchor:middle;fill:var(--ink);font-size:15px">100</text>
+<text x="40" y="140" style="text-anchor:end;fill:var(--ink);font-size:15px">5</text><text x="40" y="45" style="text-anchor:end;fill:var(--ink);font-size:15px">10</text>
+<text x="250" y="273" style="text-anchor:middle;fill:var(--soft);font-size:14px">amount of money</text><text x="60" y="26" style="text-anchor:start;fill:var(--soft);font-size:14px">utility</text>
+<text x="298" y="53.29999999999998" style="text-anchor:middle;fill:var(--accent);font-size:17px">√x</text>
+</svg>

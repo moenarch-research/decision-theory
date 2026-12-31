@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 370" width="452" height="370" font-family="sans-serif" role="img" aria-label="Payoffs in two states. The point of the third option lies below the line between the points of the other two.">
+<path d="M60 40V320H375" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M60 65L330 320" stroke="var(--accent)" stroke-width="2.4"/>
+<path d="M157 228L187.0 200.5" stroke="var(--soft)" stroke-width="1.6" stroke-dasharray="4 4"/>
+<circle cx="60" cy="65" r="6" fill="var(--accent)"/><circle cx="330" cy="320" r="6" fill="var(--accent)"/>
+<circle cx="195.0" cy="192.5" r="6" fill="var(--panel)" stroke="var(--accent)" stroke-width="2.4"/>
+<circle cx="150" cy="235" r="6" fill="var(--mark)"/>
+<text x="74" y="59" style="text-anchor:start;fill:var(--ink);font-size:15px">bet on tails</text><text x="343" y="304" style="text-anchor:start;fill:var(--ink);font-size:15px">bet on heads</text><text x="140" y="257" style="text-anchor:middle;fill:var(--ink);font-size:15px">sure thing</text><text x="209.0" y="186.5" style="text-anchor:start;fill:var(--ink);font-size:15px">toss a second coin</text>
+<text x="150" y="341" style="text-anchor:middle;fill:var(--ink);font-size:15px">1</text><text x="330" y="341" style="text-anchor:middle;fill:var(--ink);font-size:15px">3</text><text x="48" y="240" style="text-anchor:end;fill:var(--ink);font-size:15px">1</text><text x="48" y="70" style="text-anchor:end;fill:var(--ink);font-size:15px">3</text>
+<text x="210" y="362" style="text-anchor:middle;fill:var(--soft);font-size:14px">payoff if heads comes up</text><text x="60" y="28" style="text-anchor:start;fill:var(--soft);font-size:14px">payoff if tails comes up</text>
+</svg>
