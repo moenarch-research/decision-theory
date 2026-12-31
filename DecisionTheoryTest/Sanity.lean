@@ -219,4 +219,126 @@ example : coneOf (fun _ : Unit => (1 : ℝ)) Finset.univ = Set.Ici 0 := by
   · intro hx
     exact ⟨fun _ => x, fun _ _ => hx, by simp⟩
 
+/-- An option that no other option dominates can be dominated by a mixture. The two extreme options
+are not dominated by a mixture. -/
+example : let U : Fin 3 → Fin 2 → ℝ := ![![3, 0], ![0, 3], ![1, 1]]
+    ¬ MixedAdmissible U 2 ∧ MixedAdmissible U 0 := by
+  intro U
+  constructor
+  · refine fun h => h ⟨mix half (single 0) (single 1), fun θ => ?_, 0, ?_⟩
+    · rw [mixedPayoff, expect_mix, expect_single, expect_single, coe_half]
+      fin_cases θ <;> norm_num [U]
+    · rw [mixedPayoff, expect_mix, expect_single, expect_single, coe_half]
+      norm_num [U]
+  · refine IsBayes.mixedAdmissible (P := mix half (single 0) (single 1)) (fun d => ?_) fun θ => ?_
+    · rw [expect_mix, expect_mix, coe_half]
+      fin_cases d <;> norm_num [U]
+    · fin_cases θ <;> norm_num [coe_half]
+
+/-! ### Values of the functions -/
+
+/-- Two lotteries with the same chance of `true` are indifferent, and `true` is not indifferent to
+`false`. -/
+example : Indifferent (fun p q : Lottery Bool => q.weights true ≤ p.weights true)
+      (mix half (single true) (single false)) (mix half (single false) (single true)) ∧
+    ¬ Indifferent (fun p q : Lottery Bool => q.weights true ≤ p.weights true)
+      (single true) (single false) := by
+  rw [represents_true.indifferent_iff, represents_true.indifferent_iff]
+  norm_num [coe_half]
+
+/-- The proportion belongs to the first lottery: `1/4` of `true` is a chance of `1/4`. -/
+example : (mix ⟨1 / 4, by norm_num, by norm_num⟩ (single true) (single false)).weights true
+    = 1 / 4 := by
+  simp
+
+/-- The probability of an event is the sum of the weights of its elements. -/
+example {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Lottery Ω) (A : Finset Ω) :
+    prob P A = ∑ ω ∈ A, P.weights ω := by
+  simp [prob, expect_eq_sum, indicator]
+
+/-- A bet on `A` given `B` at the price `r`: one gets `1 - r` if both occur, loses `r` if only `B`
+occurs, and nothing happens if `B` does not occur, whether `A` occurs or not. -/
+example (r : ℝ) :
+    [(true, true), (false, true), (true, false), (false, false)].map
+      (conditionalBet {ω : Bool × Bool | ω.1 = true} {ω | ω.2 = true} r) = [1 - r, -r, 0, 0] := by
+  simp [conditionalBet, indicator]
+
+/-- The outcomes `1` and `2` are positive. A lottery with the outcomes `-1` and `2` is not one on
+the positive numbers, even though its mean is positive. -/
+example : LotteryOn (Set.Ioi 0) (mix half (single 1) (single 2)) ∧
+    ¬ LotteryOn (Set.Ioi 0) (mix half (single (-1)) (single 2)) ∧
+    0 < mean (mix half (single (-1)) (single 2)) := by
+  refine ⟨(lotteryOn_single (by norm_num)).mix (lotteryOn_single (by norm_num)) _, fun h => ?_, ?_⟩
+  · have := h (-1) (by norm_num [coe_half, Finsupp.single_apply])
+    norm_num at this
+  · rw [mean_mix, mean_single, mean_single, coe_half]
+    norm_num
+
+/-- For finite utilities `expectInf` is the usual expected value: here the mean of `3` and `5`. -/
+example : expectInf ![3, 5] (mix half (single 0) (single 1)) = 4 := by
+  have h (p : Lottery (Fin 2)) : expectInf ![3, 5] p =
+      ENNReal.ofReal (p.weights 0) * 3 + ENNReal.ofReal (p.weights 1) * 5 := by
+    rw [expectInf, Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two]
+    rfl
+  rw [h, ← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_ofNat 5, ← ENNReal.ofReal_ofNat 4,
+    ← ENNReal.ofReal_mul (by norm_num [coe_half]), ← ENNReal.ofReal_mul (by norm_num [coe_half]),
+    ← ENNReal.ofReal_add (by norm_num [coe_half]) (by norm_num [coe_half])]
+  congr 1
+  norm_num [coe_half]
+
+/-! ### The urn of Ellsberg -/
+
+open Ellsberg Ellsberg.Colour
+
+/-- There are three colours. -/
+example : Fintype.card Colour = 3 := rfl
+
+/-- The colours that win, for each of the four bets. -/
+example : Finset.univ.filter (betRed · = true) = {red} ∧
+    Finset.univ.filter (betBlack · = true) = {black} ∧
+    Finset.univ.filter (betRedYellow · = true) = {red, yellow} ∧
+    Finset.univ.filter (betBlackYellow · = true) = {black, yellow} := by decide
+
+/-- The two pairs of bets differ only by the common winning colour yellow. This is why the
+sure-thing principle asks for the same choice in both. -/
+example (c : Colour) : betRedYellow c = (betRed c || decide (c = yellow)) ∧
+    betBlackYellow c = (betBlack c || decide (c = yellow)) := by cases c <;> decide
+
+/-- One gets one for a bet that is won and nothing for one that is lost. -/
+example : payoff true = 1 ∧ payoff false = 0 := by simp [payoff]
+
+/-- An urn with `n` black balls among 90, of which 30 are red. -/
+noncomputable def urn (n : Fin 61) : Lottery Colour :=
+  mix ⟨1 / 3, by norm_num, by norm_num⟩ (single red)
+    (mix ⟨n / 60, by positivity, by
+      rw [div_le_one (by norm_num)]
+      exact_mod_cast Nat.le_of_lt_succ n.2⟩ (single black) (single yellow))
+
+/-- The number of balls of each colour, divided by 90. -/
+theorem weights_urn (n : Fin 61) : (urn n).weights red = 30 / 90 ∧
+    (urn n).weights black = n / 90 ∧ (urn n).weights yellow = (60 - n) / 90 := by
+  simp only [urn, weights_mix, Convexity.StdSimplex.weights_single, add_apply, smul_apply,
+    smul_eq_mul, Finsupp.single_apply]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num <;> ring
+
+/-- All these urns are allowed. An urn with red balls only is not, and neither is one without red
+balls. -/
+example : (∀ n, urn n ∈ priors) ∧ single red ∉ priors ∧ single yellow ∉ priors := by
+  refine ⟨fun n => (weights_urn n).1.trans (by norm_num), fun h => ?_, fun h => ?_⟩
+  all_goals
+    have h : (single _ : Lottery Colour).weights red = 1 / 3 := h
+    norm_num at h
+
+/-- The expected payoff of a bet is the number of winning balls divided by 90. Only for red, and for
+black or yellow, it does not depend on the urn. -/
+example (n : Fin 61) : expect (payoff ∘ betRed) (urn n) = 30 / 90 ∧
+    expect (payoff ∘ betBlack) (urn n) = n / 90 ∧
+    expect (payoff ∘ betRedYellow) (urn n) = (90 - n) / 90 ∧
+    expect (payoff ∘ betBlackYellow) (urn n) = 60 / 90 := by
+  obtain ⟨h₁, h₂, h₃⟩ := weights_urn n
+  simp only [expect_colour, h₁, h₂, h₃, Function.comp, payoff, betRed, betBlack, betRedYellow,
+    betBlackYellow, decide_true, reduceCtorEq, decide_false, ne_eq, not_true_eq_false,
+    not_false_eq_true, ite_true, Bool.false_eq_true, ite_false]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
 end DecisionTheoryTest.Sanity

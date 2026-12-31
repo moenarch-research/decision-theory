@@ -87,15 +87,19 @@ namespace IsWeakOrder
 variable (hR : IsWeakOrder R)
 include hR
 
+/-- In a weak order every lottery is at least as good as itself. -/
 theorem refl (p : Lottery X) : R p p := (hR.total p p).elim id id
 
+/-- In a weak order `p` is better than `q` if and only if `q` is not at least as good as `p`. -/
 theorem strict_iff {p q : Lottery X} : Strict R p q ↔ ¬ R q p :=
   ⟨And.right, fun h => ⟨(hR.total p q).resolve_right h, h⟩⟩
 
+/-- What is better than something is better than everything that is at most as good. -/
 theorem strict_of_strict_of_le {p q r : Lottery X} (h : Strict R p q) (h' : R q r) :
     Strict R p r :=
   hR.strict_iff.mpr fun hn => h.2 (hR.trans h' hn)
 
+/-- What is at least as good as something is better than everything that is worse. -/
 theorem strict_of_le_of_strict {p q r : Lottery X} (h : R p q) (h' : Strict R q r) :
     Strict R p r :=
   hR.strict_iff.mpr fun hn => h'.2 (hR.trans hn h)
@@ -112,6 +116,7 @@ theorem strict_mix_iff (hI : Independence R) {p q r : Lottery X} {t : unitInterv
 
 end IsWeakOrder
 
+/-- The opposite of a preference with Independence satisfies Independence. -/
 theorem Independence.flip (hI : Independence R) : Independence (flip R) :=
   fun p q r t h₀ h₁ => hI q p r t h₀ h₁
 
@@ -121,6 +126,7 @@ theorem Independence.right (hI : Independence R) {p q r : Lottery X} {t : unitIn
   rw [mix_symm t r p, mix_symm t r q]
   refine hI p q r _ ?_ ?_ <;> simp [h₀, h₁]
 
+/-- The opposite of an Archimedean preference is Archimedean. -/
 theorem Archimedean.flip (hA : Archimedean R) : Archimedean (flip R) := by
   intro p q r hpq hqr
   obtain ⟨⟨s, hs₀, hs₁, hs⟩, t, ht₀, ht₁, ht⟩ := hA r q p hqr hpq
@@ -164,21 +170,28 @@ namespace Represents
 variable {u : X → ℝ} (hu : Represents u R)
 include hu
 
+/-- A preference that is represented by expected utility is a weak order. -/
 theorem isWeakOrder : IsWeakOrder R :=
   ⟨fun p q => by rw [hu, hu]; exact le_total _ _, fun h₁ h₂ => by
     rw [hu] at h₁ h₂ ⊢
     exact h₂.trans h₁⟩
 
+/-- If `u` represents the preference, then `p` is better than `q` if and only if its expected
+utility is larger. -/
 theorem strict_iff {p q : Lottery X} : Strict R p q ↔ expect u q < expect u p := by
   rw [hu.isWeakOrder.strict_iff, hu, not_le]
 
+/-- If `u` represents the preference, then two lotteries are indifferent if and only if they have
+the same expected utility. -/
 theorem indifferent_iff {p q : Lottery X} : Indifferent R p q ↔ expect u p = expect u q := by
   rw [Indifferent, hu, hu, and_comm, le_antisymm_iff]
 
+/-- A preference that is represented by expected utility satisfies Independence. -/
 theorem independence : Independence R := by
   intro p q r t h₀ _
   rw [hu, hu, expect_mix, expect_mix, add_le_add_iff_right, mul_le_mul_iff_right₀ h₀]
 
+/-- A preference that is represented by expected utility is continuous. -/
 theorem isContinuous : IsContinuous R := by
   intro p q r
   have hcont : Continuous fun t : unitInterval => expect u (mix t p r) := by
@@ -187,6 +200,7 @@ theorem isContinuous : IsContinuous R := by
   simp only [hu _ _]
   exact ⟨isClosed_le continuous_const hcont, isClosed_le hcont continuous_const⟩
 
+/-- A preference that is represented by expected utility is Archimedean. -/
 theorem archimedean : Archimedean R :=
   archimedean_of_isContinuous hu.isWeakOrder hu.isContinuous
 

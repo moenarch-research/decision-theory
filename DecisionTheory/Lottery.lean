@@ -58,20 +58,24 @@ noncomputable def mix (t : unitInterval) (p q : Lottery X) : Lottery X where
 @[simp] theorem weights_mix (t : unitInterval) (p q : Lottery X) :
     (mix t p q).weights = (t : ℝ) • p.weights + (1 - (t : ℝ)) • q.weights := rfl
 
+/-- A mixture can be written with the two lotteries exchanged. -/
 theorem mix_symm (t : unitInterval) (p q : Lottery X) :
     mix t p q = mix (unitInterval.symm t) q p := by
   ext x
   simp [add_comm]
 
+/-- A mixture of a lottery with itself is the lottery. -/
 @[simp] theorem mix_self (t : unitInterval) (p : Lottery X) : mix t p p = p := by
   ext x
   simp only [weights_mix, add_apply, smul_apply, smul_eq_mul]
   ring
 
+/-- The mixture that gives the first lottery with probability one is the first lottery. -/
 @[simp] theorem mix_one (p q : Lottery X) : mix 1 p q = p := by
   ext x
   simp
 
+/-- The mixture that gives the first lottery with probability zero is the second lottery. -/
 @[simp] theorem mix_zero (p q : Lottery X) : mix 0 p q = q := by
   ext x
   simp
@@ -88,21 +92,26 @@ theorem expect_eq_linearCombination (u : X → ℝ) (p : Lottery X) :
     expect u (mix t p q) = t * expect u p + (1 - t) * expect u q := by
   simp [expect_eq_linearCombination]
 
+/-- The expected value for a certain outcome is the value of the outcome. -/
 @[simp] theorem expect_single (u : X → ℝ) (x : X) :
     expect u (Convexity.StdSimplex.single x) = u x := by
   simp [expect]
 
+/-- The expected value of a constant is the constant. -/
 @[simp] theorem expect_const (c : ℝ) (p : Lottery X) : expect (fun _ => c) p = c := by
   rw [expect, ← Finsupp.sum_mul, p.total, one_mul]
 
+/-- The expected value of a sum is the sum of the expected values. -/
 theorem expect_add (u v : X → ℝ) (p : Lottery X) :
     expect (fun x => u x + v x) p = expect u p + expect v p := by
   simp only [expect, mul_add, Finsupp.sum_add]
 
+/-- A constant factor can be taken out of an expected value. -/
 theorem expect_const_mul (c : ℝ) (u : X → ℝ) (p : Lottery X) :
     expect (fun x => c * u x) p = c * expect u p := by
   simp only [expect, Finsupp.mul_sum, mul_left_comm]
 
+/-- The expected value of `u` under the image of a lottery is that of `u ∘ f` under the lottery. -/
 theorem expect_map (f : X → Y) (u : Y → ℝ) (p : Lottery X) :
     expect u (p.map f) = expect (u ∘ f) p := by
   rw [expect, Convexity.StdSimplex.weights_map,

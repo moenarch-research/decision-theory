@@ -71,6 +71,7 @@ noncomputable def optionC : Lottery (Fin 3) := mix eleven (single 1) (single 0)
 /-- Five millions with probability 0.10, nothing with 0.90. -/
 noncomputable def optionD : Lottery (Fin 3) := mix eleven gamble (single 0)
 
+/-- Option `A` is one million for certain. -/
 theorem optionA_eq : optionA = single 1 := mix_self _ _
 
 /-- The probabilities in the options `B`, `C` and `D`. -/
@@ -126,6 +127,7 @@ def betRedYellow (c : Colour) : Bool := c ≠ black
 /-- Win if the ball is black or yellow. -/
 def betBlackYellow (c : Colour) : Bool := c ≠ red
 
+/-- The expected value of a function of the colour, as a sum of three terms. -/
 theorem expect_colour (f : Colour → ℝ) (P : Lottery Colour) :
     expect f P = P.weights red * f red + P.weights black * f black +
       P.weights yellow * f yellow := by
