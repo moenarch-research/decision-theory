@@ -86,6 +86,7 @@ expected value of `v`. -/
 def Lexicographic (u v : X → ℝ) (p q : Lottery X) : Prop :=
   expect u q < expect u p ∨ expect u q = expect u p ∧ expect v q ≤ expect v p
 
+/-- A lexicographic preference is a weak order. -/
 theorem isWeakOrder_lexicographic (u v : X → ℝ) : IsWeakOrder (Lexicographic u v) where
   total p q := by
     rcases lt_trichotomy (expect u q) (expect u p) with h | h | h
@@ -100,6 +101,7 @@ theorem isWeakOrder_lexicographic (u v : X → ℝ) : IsWeakOrder (Lexicographic
     · exact .inl (h₂.trans_eq h₁)
     · exact .inr ⟨h₂.trans h₁, h₂'.trans h₁'⟩
 
+/-- A lexicographic preference satisfies Independence. -/
 theorem independence_lexicographic (u v : X → ℝ) : Independence (Lexicographic u v) := by
   intro p q r t h₀ _
   simp only [Lexicographic, expect_mix, add_lt_add_iff_right, add_left_inj, add_le_add_iff_right,
@@ -223,6 +225,7 @@ theorem exists_not_total : ∃ R : Lottery (Fin 3) → Lottery (Fin 3) → Prop,
 noncomputable def expectInf (u : X → ENNReal) (p : Lottery X) : ENNReal :=
   p.weights.sum fun x a => ENNReal.ofReal a * u x
 
+/-- The expected value for a certain outcome is the value of the outcome, finite or not. -/
 theorem expectInf_single (u : X → ENNReal) (x : X) : expectInf u (single x) = u x := by
   simp [expectInf]
 

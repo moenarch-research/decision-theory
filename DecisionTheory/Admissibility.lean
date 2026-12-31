@@ -76,6 +76,7 @@ def MixedAdmissible (U : D → Θ → ℝ) (d : D) : Prop :=
 def IsBayes (P : Lottery Θ) (U : D → Θ → ℝ) (d : D) : Prop :=
   ∀ d', expect (U d') P ≤ expect (U d) P
 
+/-- An option that no mixture dominates is dominated by no option. -/
 theorem MixedAdmissible.admissible {U : D → Θ → ℝ} {d : D} (h : MixedAdmissible U d) :
     Admissible U d := by
   rintro ⟨d', hd'⟩

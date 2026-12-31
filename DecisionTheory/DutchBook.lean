@@ -125,6 +125,8 @@ noncomputable def prob (P : Lottery Ω) (A : Set Ω) : ℝ := expect (indicator 
 noncomputable def conditionalBet (A B : Set Ω) (r : ℝ) (ω : Ω) : ℝ :=
   indicator B ω * (indicator A ω - r)
 
+/-- A bet on `A` given `B` at the price `r` pays as much as a bet on `A ∩ B` together with the sale
+of `r` bets on `B`. -/
 theorem conditionalBet_eq (A B : Set Ω) (r : ℝ) (ω : Ω) :
     conditionalBet A B r ω = indicator (A ∩ B) ω + -r * indicator B ω := by
   by_cases hA : ω ∈ A <;> by_cases hB : ω ∈ B <;>
@@ -197,9 +199,11 @@ structure IsAlgebra (𝓐 : Set (Set Ω)) : Prop where
   /-- Closure under unions. -/
   union_mem {A B : Set Ω} : A ∈ 𝓐 → B ∈ 𝓐 → A ∪ B ∈ 𝓐
 
+/-- An algebra of events contains the impossible event. -/
 theorem IsAlgebra.empty_mem {𝓐 : Set (Set Ω)} (h : IsAlgebra 𝓐) : ∅ ∈ 𝓐 :=
   Set.compl_univ (α := Ω) ▸ h.compl_mem h.univ_mem
 
+/-- An algebra of events is closed under intersections. -/
 theorem IsAlgebra.inter_mem {𝓐 : Set (Set Ω)} (h : IsAlgebra 𝓐) {A B : Set Ω} (hA : A ∈ 𝓐)
     (hB : B ∈ 𝓐) : A ∩ B ∈ 𝓐 := by
   have := h.compl_mem (h.union_mem (h.compl_mem hA) (h.compl_mem hB))

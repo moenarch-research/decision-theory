@@ -57,11 +57,13 @@ def LotteryOn (s : Set ℝ) (p : Lottery ℝ) : Prop := ∀ x ∈ p.weights.supp
 /-- The mean of a lottery. -/
 noncomputable def mean (p : Lottery ℝ) : ℝ := expect id p
 
+/-- A certain outcome in `s` is a lottery on `s`. -/
 theorem lotteryOn_single {x : ℝ} (hx : x ∈ s) : LotteryOn s (single x) := by
   intro y hy
   have : y ∈ ({x} : Finset ℝ) := Finsupp.support_single_subset hy
   exact Finset.mem_singleton.mp this ▸ hx
 
+/-- A mixture of two lotteries on `s` is a lottery on `s`. -/
 theorem LotteryOn.mix {p q : Lottery ℝ} (hp : LotteryOn s p) (hq : LotteryOn s q)
     (t : unitInterval) : LotteryOn s (mix t p q) := by
   intro x hx
@@ -70,9 +72,11 @@ theorem LotteryOn.mix {p q : Lottery ℝ} (hp : LotteryOn s p) (hq : LotteryOn s
   have h₂ := Finsupp.notMem_support_iff.mp fun h => hn (hq x h)
   exact Finsupp.mem_support_iff.mp hx (by simp [h₁, h₂])
 
+/-- The mean of a mixture is the mixture of the means. -/
 theorem mean_mix (t : unitInterval) (p q : Lottery ℝ) :
     mean (mix t p q) = t * mean p + (1 - t) * mean q := expect_mix _ _ _ _
 
+/-- The mean of a certain amount is the amount. -/
 @[simp] theorem mean_single (x : ℝ) : mean (single x) = x := expect_single _ _
 
 /-- The mean of a lottery on a convex set is in the set. -/
